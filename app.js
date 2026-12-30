@@ -1,27 +1,31 @@
 /* WE IMAGINE 空間攝影作品集：首頁篩選、作品頁照片牆與看大圖。資料來自 data.js（build.py 產生）。 */
 (() => {
-  const P = window.PROJECTS || [];
+  const ALL = window.PROJECTS || [];
+  const OWN = ALL.filter((p) => !p.partner), CO = ALL.filter((p) => p.partner); // CO＝與外部公司合拍，和個人作品分開
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const meta = (p) => [p.type, p.credit, p.year, p.photos.length + ' 張'].filter(Boolean).join('　');
+  const meta = (p) => [p.partner && `與${p.partner}合拍`, p.type, p.credit, p.year, p.photos.length + ' 張'].filter(Boolean).join('　');
 
   if (document.body.dataset.page === 'home') home();
   if (document.body.dataset.page === 'project') project();
 
   function home() {
-    const works = $('#works'), filters = $('#filters');
+    const P = OWN, works = $('#works'), filters = $('#filters');
     const types = ['全部', ...new Set(P.map((p) => p.type))];
-    works.innerHTML = P.map((p, i) => {
+    const card = (p, i) => {
       const c = p.photos.find((x) => x.f === p.cover) || p.photos[0];
       const base = `img/${p.slug}/${c.f}`;
       return `<li data-type="${esc(p.type)}" style="view-transition-name:w-${p.slug}">
         <a href="project.html?p=${p.slug}">
-          <div class="cover"><img src="${base}-s.jpg" srcset="${base}-s.jpg 1000w, ${base}-l.jpg 2400w" sizes="(max-width:760px) 100vw, 50vw"
+          <div class="cover"><img src="${base}-s.jpg" srcset="${base}-s.jpg 1000w, ${base}-l.jpg ${p.partner ? 1170 : 2400}w" sizes="(max-width:760px) 100vw, 50vw"
             width="${c.w}" height="${c.h}" alt="${esc(p.title)} 空間攝影" ${i ? 'loading="lazy" decoding="async"' : 'fetchpriority="high"'}></div>
           <h2>${esc(p.title)}</h2><p>${esc(meta(p))}</p>
         </a></li>`;
-    }).join('');
+    };
+    works.innerHTML = P.map(card).join('');
+    $('#co-works').innerHTML = CO.map((p) => card(p, 1)).join('');
+    $('#co').hidden = !CO.length;
     filters.innerHTML = types.map((t) => {
       const n = t === '全部' ? P.length : P.filter((p) => p.type === t).length;
       return `<button type="button" data-type="${esc(t)}" aria-pressed="false">${esc(t)}<span>${n}</span></button>`;
@@ -52,6 +56,7 @@
 
   function project() {
     const q = new URLSearchParams(location.search);
+    const P = ALL.some((x) => x.slug === q.get('p') && x.partner) ? CO : OWN;
     const idx = P.findIndex((x) => x.slug === q.get('p'));
     const gallery = $('#gallery');
     if (idx < 0) {
@@ -63,7 +68,7 @@
     const p = P[idx], photos = p.photos, dir = `img/${p.slug}/`;
     document.title = `${p.title}｜WE IMAGINE 陳為明 空間攝影`;
     $('#title').textContent = p.title;
-    $('#facts').innerHTML = [['類型', p.type], ['設計', p.credit], ['年份', p.year], ['照片', photos.length + ' 張']]
+    $('#facts').innerHTML = [['拍攝', p.partner && `與${p.partner}合拍`], ['類型', p.type], ['設計', p.credit], ['年份', p.year], ['照片', photos.length + ' 張']]
       .filter((r) => r[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
     const alt = (x, i) => `${p.title}${x.g ? ' ' + x.g : ''}，第 ${i + 1} 張`;
     const tile = (x, i) => `<li style="--ar:${(x.w / x.h).toFixed(4)}"><button type="button" data-i="${i}" aria-label="看大圖：${esc(alt(x, i))}">
@@ -71,6 +76,7 @@
     const groups = [...new Set(photos.map((x) => x.g || ''))];
     gallery.innerHTML = groups.map((g) => (g ? `<h2 class="group">${esc(g)}</h2>` : '') +
       `<ul class="rows">${photos.map((x, i) => ((x.g || '') === g ? tile(x, i) : '')).join('')}</ul>`).join('');
+    if (p.partner) { $('.back').href = 'index.html#co'; $('.back').textContent = '全部合作拍攝'; }
     const nx = P[(idx + 1) % P.length];
     $('#next').href = `project.html?p=${nx.slug}`;
     $('#next strong').textContent = nx.title;

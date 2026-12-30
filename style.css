@@ -63,6 +63,13 @@ button{font:inherit;color:inherit}
 .is-lead h2{font-size:var(--t5);letter-spacing:-.02em}
 .works p,.meta{font-size:var(--t1);line-height:1.6;color:var(--muted);font-variant-numeric:tabular-nums}
 
+/* 合作拍攝：與外部公司合拍，和個人作品分區 */
+.co{border-top:3px solid var(--ink);margin-inline:var(--pad)}
+.co-hd{padding:var(--s7) 0 var(--s5)}
+.co-hd h2{font:900 var(--t5)/1.15 var(--f-zh);letter-spacing:-.02em}
+.co-hd p{margin-top:var(--s3);max-width:34em;font-size:var(--t3);line-height:1.6}
+.co .works{padding-inline:0}
+
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--s5);padding:var(--s8) var(--pad);background:var(--bg2)}
 .about h2{font:900 var(--t5)/1.15 var(--f-zh);letter-spacing:-.02em}
 .about p{max-width:34em;font-size:var(--t3);line-height:1.75}
